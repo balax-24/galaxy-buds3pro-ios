@@ -47,3 +47,7 @@ GitHub Actions runs the tests and builds the IPA on every push that changes more
 ## Disclaimer
 
 Unofficial project, not affiliated with or endorsed by Samsung. *Samsung* and *Galaxy Buds* are trademarks of their respective owners.
+
+## License
+
+[MIT](LICENSE). Code from Buds Battery keeps its own MIT notice in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
