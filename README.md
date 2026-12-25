@@ -1,35 +1,42 @@
-# Buds3ProBattery (iOS)
+# Buds3 Pro for iPhone
 
-Native **SwiftUI + CoreBluetooth** app for **iPhone 14 Pro** that reads **live Case, Left, and Right battery percentages** and **signal proximity (RSSI)** from **Samsung Galaxy Buds3 Pro (`SM-R630`)** using plaintext Samsung BLE advertisements (`0x0075` / `0x0003` `"Buds3 Pro"`).
+Battery levels for Samsung Galaxy Buds3 Pro (`SM-R630`) on iPhone: left, right and case. SwiftUI, iOS 16+, no account and no network use.
 
-> **Note:** Galaxy Buds3 Pro send ANC, Ambient, Adaptive, EQ, and touch settings strictly over **Classic Bluetooth RFCOMM/SPP (`DLCI 54`)**, which non-jailbroken iOS blocks for third-party apps. Set those gestures once on an Android/Samsung device — they persist directly on the earbuds when used with iPhone.
+Based on [Buds Battery](https://github.com/ZASAonSK/BudsBattery) by ZASAonSK (MIT, see `THIRD_PARTY_NOTICES.md`).
 
-## Verified BLE Packet Format (`SM-R630NZWAINU`)
+## Features
 
-From `btsnoop_hci.log` scan response:
-```text
-10 ff 75 00 00 03 88 b7 ac 99 00 45 64 64 00 03 14  0a 09 "Buds3 Pro"
+- Pairs with your own earbuds, so other people's Buds nearby are ignored
+- Live levels while connected, or from the Bluetooth broadcast when nearby
+- Last known levels, history chart and time-remaining estimate
+- Low battery alerts at 10, 20 or 30 %, also in the background while connected
+- Finder that shows whether you are getting closer
+
+## Limits
+
+- No ANC, ambient or EQ control: these use Classic Bluetooth RFCOMM, which iOS closes to third-party apps. Set them once on an Android phone; they stay saved on the earbuds.
+- Background alerts need the earbuds connected to the iPhone. Swiping the app away in the app switcher stops them.
+- The broadcast layout is inferred from captured frames, not from published documentation.
+
+## Install
+
+1. Download `Buds3ProBattery-ipa` from the latest run in the **Actions** tab and unzip it.
+2. Sideload `Buds3ProBattery.ipa` with Sideloadly, keeping automatic refresh on.
+3. Open the app, open the earbuds case near the phone and choose your earbuds.
+
+## Develop
+
+| Path | Purpose |
+| --- | --- |
+| `Sources/Core` | Decoder, history, alert and signal logic (Foundation only, tested) |
+| `Sources/Bluetooth` | CoreBluetooth and notifications |
+| `Sources/Views` | Screens |
+| `App/Info.plist` | Permissions and background mode |
+
+On a Mac: `xcodegen generate`, then open the project. Tests run anywhere with Swift:
+
+```sh
+swiftc Sources/Core/*.swift Tests/main.swift -o /tmp/buds-tests && /tmp/buds-tests
 ```
-- `bytes[0..1]`: `75 00` — Samsung Electronics (`0x0075`)
-- `bytes[2..3]`: `00 03` — Buds popup / battery status header
-- `bytes[9]`: `0x45` → **Case battery (`69%`)**
-- `bytes[10]`: `0x64` → **Left bud (`100%`)**
-- `bytes[11]`: `0x64` → **Right bud (`100%`)**
 
-## Option A — Build & deploy locally with `xtool` (Linux / WSL2)
-Requires:
-1. Swift toolchain (`https://swift.org/install/linux`)
-2. `usbmuxd` (`sudo apt-get install usbmuxd libimobiledevice-utils`)
-3. Xcode `.xip` downloaded from Apple Developer portal (for the iOS SDK)
-
-Then:
-```bash
-xtool setup
-cd "Buds3ProBattery"
-xtool dev
-```
-
-## Option B — Build unsigned `.ipa` via GitHub Actions (no Mac / no Xcode `.xip`)
-1. Push this folder to a GitHub repo on branch `main`.
-2. Open the **Actions** tab → download `Buds3ProBattery.ipa`.
-3. Sideload onto your iPhone 14 Pro using **AltStore** or **Sideloadly**.
+GitHub Actions runs the tests and builds the IPA on every push.

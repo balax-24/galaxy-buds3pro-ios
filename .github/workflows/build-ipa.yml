@@ -3,16 +3,31 @@ name: Build Unsigned IPA
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run logic tests
+        run: |
+          swiftc Sources/Core/*.swift Tests/main.swift -o /tmp/buds-tests
+          /tmp/buds-tests
+
   build-ipa:
-    runs-on: macos-15
+    # Xcode 26 provides the Liquid Glass SDK.
+    runs-on: macos-26
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: command -v xcodegen || brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -23,20 +38,29 @@ jobs:
             -project Buds3ProBattery.xcodeproj \
             -scheme Buds3ProBattery \
             -configuration Release \
-            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Check the built app's Info.plist
+        run: |
+          PLIST=build/Build/Products/Release-iphoneos/Buds3ProBattery.app/Info.plist
+          for key in NSBluetoothAlwaysUsageDescription UIBackgroundModes CFBundleIcons; do
+            plutil -extract "$key" xml1 -o - "$PLIST" > /dev/null || { echo "Missing $key"; exit 1; }
+          done
 
       - name: Package IPA
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Buds3ProBattery.app Payload/
-          zip -r Buds3ProBattery.ipa Payload
+          zip -qry Buds3ProBattery.ipa Payload
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: Buds3ProBattery-ipa
           path: Buds3ProBattery.ipa
+          if-no-files-found: error

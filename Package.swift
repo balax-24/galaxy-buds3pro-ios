@@ -16,8 +16,7 @@ let package = Package(
     targets: [
         .target(
             name: "Buds3ProBattery",
-            path: "Sources",
-            exclude: ["Info.plist"]
+            path: "Sources"
         ),
     ]
 )

@@ -17,15 +17,17 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Reads live Case, Left, and Right battery percentages and signal strength broadcast by your Galaxy Buds3 Pro over Bluetooth Low Energy.</string>
-	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Scans for Galaxy Buds3 Pro Bluetooth Low Energy battery advertisements.</string>
+	<string>Reads the battery levels and signal strength of your Galaxy Buds.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
