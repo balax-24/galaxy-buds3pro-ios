@@ -1,5 +1,8 @@
 # Buds3 Pro for iPhone
 
+[![Build](https://github.com/balax-24/galaxy-buds3pro-ios/actions/workflows/build-ipa.yml/badge.svg?branch=main)](https://github.com/balax-24/galaxy-buds3pro-ios/actions/workflows/build-ipa.yml)
+[![Release](https://img.shields.io/github/v/release/balax-24/galaxy-buds3pro-ios)](https://github.com/balax-24/galaxy-buds3pro-ios/releases/latest)
+
 Battery levels for Samsung Galaxy Buds3 Pro (`SM-R630`) on iPhone: left, right and case. SwiftUI, iOS 16+, no account and no network use.
 
 Based on [Buds Battery](https://github.com/ZASAonSK/BudsBattery) by ZASAonSK (MIT, see `THIRD_PARTY_NOTICES.md`).
@@ -20,8 +23,8 @@ Based on [Buds Battery](https://github.com/ZASAonSK/BudsBattery) by ZASAonSK (MI
 
 ## Install
 
-1. Download `Buds3ProBattery-ipa` from the latest run in the **Actions** tab and unzip it.
-2. Sideload `Buds3ProBattery.ipa` with Sideloadly, keeping automatic refresh on.
+1. Download `Buds3ProBattery.ipa` from the [latest release](https://github.com/balax-24/galaxy-buds3pro-ios/releases/latest).
+2. Sideload it with Sideloadly, keeping automatic refresh on. The file is unsigned, and a free Apple ID needs a refresh every 7 days.
 3. Open the app, open the earbuds case near the phone and choose your earbuds.
 
 ## Develop
@@ -39,4 +42,8 @@ On a Mac: `xcodegen generate`, then open the project. Tests run anywhere with Sw
 swiftc Sources/Core/*.swift Tests/main.swift -o /tmp/buds-tests && /tmp/buds-tests
 ```
 
-GitHub Actions runs the tests and builds the IPA on every push.
+GitHub Actions runs the tests and builds the IPA on every push that changes more than documentation.
+
+## Disclaimer
+
+Unofficial project, not affiliated with or endorsed by Samsung. *Samsung* and *Galaxy Buds* are trademarks of their respective owners.
