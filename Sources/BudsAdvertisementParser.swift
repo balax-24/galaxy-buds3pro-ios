@@ -17,9 +17,19 @@ enum BudsAdvertisementParser {
     /// Samsung Electronics Company ID (0x0075 little-endian: 0x75, 0x00)
     static let samsungCompanyID: [UInt8] = [0x75, 0x00]
 
-    /// Verified Galaxy Buds 3 Pro popup/battery sub-header from SM-R630NZWAINU capture:
+    /// Verified unmerged Galaxy Buds 3 Pro scan response header (Android HCI log):
     /// 75 00 | 00 03 | 88 b7 ac 99 00 | 45 (case 69%) | 64 (L 100%) | 64 (R 100%) | 00 03 14
     static let budsBatteryHeader: [UInt8] = [0x00, 0x03]
+
+    /// iOS CoreBluetooth merges the primary advertisement + scan response into ONE blob:
+    /// [0..<11]  75 00 | 42 09 81 02 14 15 03 21 01
+    /// [26]      status byte
+    /// [27..<33] 6-byte set token (stable across rotating BLE MACs)
+    /// [33...]   case, left, right (1...3 bytes; 0xFF / >100 = unavailable)
+    /// [last 3]  suffix (00 03 14)
+    static let mergedEasySetupHeader: [UInt8] = [
+        0x75, 0x00, 0x42, 0x09, 0x81, 0x02, 0x14, 0x15, 0x03, 0x21, 0x01
+    ]
 
     static func parse(
         manufacturerData: Data?,
@@ -62,6 +72,43 @@ enum BudsAdvertisementParser {
         }
 
         let bytes = [UInt8](data)
+
+        // 1. iOS-merged Samsung "Easy Setup" advertisement + scan response (primary path on iPhone)
+        let valuesStart = 33
+        let suffixLength = 3
+        if bytes.count >= valuesStart + 1 + suffixLength,
+           bytes.starts(with: mergedEasySetupHeader) {
+            let valueCount = bytes.count - suffixLength - valuesStart
+            if valueCount <= 6 {
+                func mergedPct(_ offset: Int) -> Int? {
+                    let idx = valuesStart + offset
+                    guard idx < bytes.count - suffixLength else { return nil }
+                    return decodePercent(bytes[idx])
+                }
+                let casePct = mergedPct(0)
+                let leftPct = mergedPct(1)
+                let rightPct = mergedPct(2)
+                if casePct != nil || leftPct != nil || rightPct != nil {
+                    let rawCase = (valuesStart < bytes.count - suffixLength) ? bytes[valuesStart] : 0
+                    let rawLeft = (valuesStart + 1 < bytes.count - suffixLength) ? bytes[valuesStart + 1] : 0
+                    let rawRight = (valuesStart + 2 < bytes.count - suffixLength) ? bytes[valuesStart + 2] : 0
+                    return BudsBatteryReading(
+                        casePercent: casePct,
+                        leftPercent: leftPct,
+                        rightPercent: rightPct,
+                        caseChargingFlag: (rawCase & 0x80) != 0 && casePct != nil,
+                        leftChargingFlag: (rawLeft & 0x80) != 0 && leftPct != nil,
+                        rightChargingFlag: (rawRight & 0x80) != 0 && rightPct != nil,
+                        rawHex: data.hexString,
+                        localName: localName,
+                        rssi: rssi,
+                        seenAt: now
+                    )
+                }
+            }
+        }
+
+        // 2. Unmerged scan response (0x75 0x00 0x00 0x03)
         guard bytes.count >= 12,
               bytes[0] == samsungCompanyID[0],
               bytes[1] == samsungCompanyID[1],
