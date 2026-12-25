@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-26
+    # The logic only needs Foundation, and Linux runners start much sooner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
